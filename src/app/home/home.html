@@ -1,25 +1,77 @@
+
 <section class="home-container">
   <div class="page-heading">
     <div>
-      <h1>Laboratory Reservations</h1>
-      <p>View, create, update, and delete laboratory room reservations.</p>
+      <h1>Laboratory Room Dashboard</h1>
+      <p>View today's room availability and manage laboratory reservations.</p>
     </div>
+
     <div class="page-actions">
       <a routerLink="/reservation">+ New Reservation</a>
-      <a routerLink="/schedule">View Schedule</a>
-      <button type="button" (click)="loadReservations()" [disabled]="isLoading">
-        {{ isLoading ? 'Loading...' : 'Refresh' }}
+      <a routerLink="/schedule">Full Schedule</a>
+      <button type="button" (click)="refreshHome()"
+        [disabled]="isLoadingReservations || isLoadingSchedule">
+        Refresh
       </button>
     </div>
   </div>
 
-  @if (message) {
-    <p class="message">{{ message }}</p>
-  }
+  <section class="today-schedule">
+    <div class="section-heading">
+      <div>
+        <h2>Today's Room Schedule</h2>
+        <p>{{ today | date:'fullDate':'UTC' }}</p>
+      </div>
+    </div>
 
-  <div class="reservation-list">
+    @if (scheduleMessage) {
+      <p class="message">{{ scheduleMessage }}</p>
+    }
+
+    @if (isLoadingSchedule) {
+      <p class="empty-message">Loading today's schedule...</p>
+    } @else if (rooms.length === 0) {
+      <p class="empty-message">No schedule information available.</p>
+    } @else {
+      <div class="schedule-grid">
+        @for (room of rooms; track room.room) {
+          <article class="schedule-room">
+            <h3>{{ room.room }}</h3>
+
+            @for (slot of room.slots; track slot.slot) {
+              <div class="schedule-slot"
+                [class.occupied]="slot.status === 'occupied'">
+
+                <div>
+                  <strong>{{ slot.label }}</strong>
+
+                  @if (slot.reservation) {
+                    <p>
+                      {{ slot.reservation.reserveeName }}
+                      · {{ slot.reservation.reason }}
+                    </p>
+                  }
+                </div>
+
+                <span>
+                  {{ slot.status === 'occupied' ? 'Occupied' : 'Available' }}
+                </span>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="reservation-list">
     <h2>Reservation Records ({{ reservations.length }})</h2>
-    @if (isLoading) {
+
+    @if (reservationMessage) {
+      <p class="message">{{ reservationMessage }}</p>
+    }
+
+    @if (isLoadingReservations) {
       <p class="empty-message">Loading reservations...</p>
     } @else if (reservations.length === 0) {
       <p class="empty-message">No reservations found. Create your first reservation.</p>
@@ -28,10 +80,16 @@
         <table>
           <thead>
             <tr>
-              <th>Reservee Name</th><th>Room</th><th>Date</th><th>Time Slot</th>
-              <th>Purpose</th><th>Attendees</th><th>Actions</th>
+              <th>Reservee Name</th>
+              <th>Room</th>
+              <th>Date</th>
+              <th>Time Slot</th>
+              <th>Purpose</th>
+              <th>Attendees</th>
+              <th>Actions</th>
             </tr>
           </thead>
+
           <tbody>
             @for (reservation of reservations; track reservation._id) {
               <tr>
@@ -42,9 +100,14 @@
                 <td>{{ reservation.reason }}</td>
                 <td>{{ reservation.attendees }}</td>
                 <td class="row-actions">
-                  <a [routerLink]="['/reservations', reservation._id, 'edit']">Edit</a>
+                  <a [routerLink]="['/reservations', reservation._id, 'edit']">
+                    Edit
+                  </a>
+
                   <button type="button" class="delete-button"
-                    (click)="deleteReservation(reservation._id)">Delete</button>
+                    (click)="deleteReservation(reservation._id)">
+                    Delete
+                  </button>
                 </td>
               </tr>
             }
@@ -52,5 +115,5 @@
         </table>
       </div>
     }
-  </div>
+  </section>
 </section>

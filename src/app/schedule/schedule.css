@@ -1,0 +1,37 @@
+.schedule-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+.schedule-filter input {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+.schedule-room {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+}
+.schedule-room h2 { margin-top: 0; }
+.schedule-slot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 7px;
+  background: #ecfdf5;
+}
+.schedule-slot.occupied { background: #fff1f2; }
+.schedule-slot p { margin: 5px 0 0; font-size: .9rem; }
+.schedule-slot span { font-weight: 600; white-space: nowrap; }

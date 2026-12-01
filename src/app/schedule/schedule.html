@@ -1,1 +1,45 @@
-<h1>Schedule</h1>
+<section class="home-container">
+  <div class="page-heading">
+    <div>
+      <h1>Laboratory Room Schedule</h1>
+      <p>Check room availability for the selected date.</p>
+    </div>
+    <a routerLink="/">Back to reservations</a>
+  </div>
+
+  <div class="schedule-filter">
+    <label for="scheduleDate">Schedule date</label>
+    <input id="scheduleDate" type="date" name="scheduleDate"
+      [(ngModel)]="selectedDate" (change)="loadSchedule()">
+    <button type="button" (click)="loadSchedule()" [disabled]="isLoading">
+      {{ isLoading ? 'Loading...' : 'Refresh Schedule' }}
+    </button>
+  </div>
+
+  @if (message) {
+    <p class="message">{{ message }}</p>
+  }
+
+  @if (isLoading) {
+    <p class="empty-message">Loading schedule...</p>
+  } @else {
+    <div class="schedule-grid">
+      @for (room of rooms; track room.room) {
+        <article class="schedule-room">
+          <h2>{{ room.room }}</h2>
+          @for (slot of room.slots; track slot.slot) {
+            <div class="schedule-slot" [class.occupied]="slot.status === 'occupied'">
+              <div>
+                <strong>{{ slot.label }}</strong>
+                @if (slot.reservation) {
+                  <p>{{ slot.reservation.reserveeName }} · {{ slot.reservation.reason }}</p>
+                }
+              </div>
+              <span>{{ slot.status === 'occupied' ? 'Occupied' : 'Available' }}</span>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

@@ -1,96 +1,110 @@
-
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReservationService } from '../reservation-service';
-import { Meta, ReservationInput } from '../reservation-types';
+import { Meta, ReservationInput, ReservationRecord } from '../reservation-types';
 
 @Component({
-  imports: [FormsModule],
   selector: 'app-reservation',
-  styleUrl: './reservation.css',
+  imports: [FormsModule, RouterLink],
   templateUrl: './reservation.html',
+  styleUrl: './reservation.css'
 })
 export class Reservation implements OnInit {
-
   rooms: string[] = [];
   slots: Meta['slots'] = [];
   reasons: string[] = [];
-
-  newReservation: ReservationInput = {
-    reserveeName: '',
-    room: '',
-    date: '',
-    slot: '',
-    reason: '',
-    attendees: 1
-  };
-
   message = '';
   isLoading = false;
+  isEditMode = false;
+  reservationId: string | null = null;
+
+  newReservation: ReservationInput = this.emptyForm();
 
   constructor(
-    private reservationService: ReservationService,
-    private cdr: ChangeDetectorRef
+    private readonly service: ReservationService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
+    this.reservationId = this.route.snapshot.paramMap.get('id');
+    this.isEditMode = !!this.reservationId;
     this.loadOptions();
   }
 
-  // Loads the available reservation options
+  private emptyForm(): ReservationInput {
+    return {
+      reserveeName: '',
+      room: '',
+      date: '',
+      slot: '',
+      reason: '',
+      attendees: 1
+    };
+  }
+
   loadOptions(): void {
-    this.reservationService.getMeta().subscribe({
-      next: (data: Meta) => {
-        this.rooms = data.rooms;
-        this.slots = data.slots;
-        this.reasons = data.reasons;
-
-        this.cdr.markForCheck();
+    this.isLoading = true;
+    this.service.getMeta().subscribe({
+      next: (data) => {
+        this.rooms = data.rooms ?? [];
+        this.slots = data.slots ?? [];
+        this.reasons = data.reasons ?? [];
+        if (this.reservationId) this.loadReservation(this.reservationId);
+        else this.isLoading = false;
       },
-
-      error: (error: any) => {
-        this.message = 'Unable to load reservation options.';
-        console.error(error);
-
-        this.cdr.markForCheck();
+      error: (error) => {
+        this.message = error.error?.error ?? 'Could not load rooms and time slots. Make sure the API server is running.';
+        this.isLoading = false;
       }
     });
   }
 
-  // Submits a new reservation
-  addReservation(): void {
+  private loadReservation(id: string): void {
+    this.service.getReservation(id).subscribe({
+      next: (record: ReservationRecord) => {
+        this.newReservation = {
+          reserveeName: record.reserveeName,
+          room: record.room,
+          date: this.toDateInput(record.date),
+          slot: record.slot,
+          reason: record.reason,
+          attendees: record.attendees
+        };
+        this.isLoading = false;
+      },
+      error: (error) => {
+        this.message = error.error?.error ?? 'Could not load this reservation.';
+        this.isLoading = false;
+      }
+    });
+  }
+
+  private toDateInput(value: string): string {
+    const date = new Date(value);
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  submitReservation(): void {
     this.message = '';
     this.isLoading = true;
+    const request = this.isEditMode && this.reservationId
+      ? this.service.updateReservation(this.reservationId, this.newReservation)
+      : this.service.createReservation(this.newReservation);
 
-    this.reservationService.createReservation(this.newReservation).subscribe({
-      next: (response) => {
-        console.log('Reservation response:', response);
-
-        this.message = 'Reservation submitted successfully!';
-
-        // Resets the form fields
-        this.newReservation = {
-          reserveeName: '',
-          room: '',
-          date: '',
-          slot: '',
-          reason: '',
-          attendees: 1
-        };
-
+    request.subscribe({
+      next: () => {
+        this.message = this.isEditMode ? 'Reservation updated successfully.' : 'Reservation saved successfully.';
         this.isLoading = false;
-
-        // Notifies Angular to update the view
-        this.cdr.markForCheck();
+        this.router.navigate(['/']);
       },
-
-      error: (error: any) => {
-        console.error('Submission error:', error);
-
-        this.message = error.error?.error || 'Failed to submit reservation.';
+      error: (error) => {
+        this.message = error.error?.error ?? 'Could not save the reservation.';
         this.isLoading = false;
-
-        this.cdr.markForCheck();
       }
     });
   }

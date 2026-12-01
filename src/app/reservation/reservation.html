@@ -58,9 +58,15 @@
           [(ngModel)]="newReservation.attendees" min="1" max="200" step="1" required>
       </div>
 
-      <button type="submit" [disabled]="reservationForm.invalid || isLoading">
-        {{ isLoading ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Submit Reservation') }}
-      </button>
+          @if (isLoadingOptions || isLoadingRecord) {
+            <p>Loading reservation details...</p>
+          }
+
+          <button
+            type="submit"
+            [disabled]="reservationForm.invalid || isLoadingOptions || isLoadingRecord || isSaving">
+            {{ isSaving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Submit Reservation') }}
+          </button>
       <a routerLink="/">Cancel</a>
 
       @if (message) {

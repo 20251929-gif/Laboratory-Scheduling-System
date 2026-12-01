@@ -11,7 +11,7 @@ export interface Meta {
 
 export interface ReservationInput {
   room: string;
-  date: string; 
+  date: string;
   slot: string;
   reserveeName: string;
   reason: string;
@@ -22,4 +22,16 @@ export interface ReservationRecord extends ReservationInput {
   _id: string;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface ScheduleSlot {
+  slot: string;
+  label: string;
+  status: 'occupied' | 'available';
+  reservation: ReservationRecord | null;
+}
+
+export interface ScheduleRoom {
+  room: string;
+  slots: ScheduleSlot[];
 }

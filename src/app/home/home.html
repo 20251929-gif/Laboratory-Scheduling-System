@@ -1,18 +1,16 @@
-
 <section class="home-container">
-
   <div class="page-heading">
     <div>
       <h1>Laboratory Reservations</h1>
-      <p>View and manage existing laboratory room reservations.</p>
+      <p>View, create, update, and delete laboratory room reservations.</p>
     </div>
-
-    <button
-      type="button"
-      (click)="loadReservations()"
-      [disabled]="isLoading">
-      {{ isLoading ? 'Loading...' : 'Refresh' }}
-    </button>
+    <div class="page-actions">
+      <a routerLink="/reservation">+ New Reservation</a>
+      <a routerLink="/schedule">View Schedule</a>
+      <button type="button" (click)="loadReservations()" [disabled]="isLoading">
+        {{ isLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
   </div>
 
   @if (message) {
@@ -20,74 +18,39 @@
   }
 
   <div class="reservation-list">
-
-    <h2>Reservation Records</h2>
-
+    <h2>Reservation Records ({{ reservations.length }})</h2>
     @if (isLoading) {
-
       <p class="empty-message">Loading reservations...</p>
-
     } @else if (reservations.length === 0) {
-
-      <p class="empty-message">No reservations found.</p>
-
+      <p class="empty-message">No reservations found. Create your first reservation.</p>
     } @else {
-
       <div class="table-wrapper">
-
         <table>
-
           <thead>
             <tr>
-              <th>Reservee Name</th>
-              <th>Room</th>
-              <th>Date</th>
-              <th>Time Slot</th>
-              <th>Purpose</th>
-              <th>Attendees</th>
-              <th>Action</th>
+              <th>Reservee Name</th><th>Room</th><th>Date</th><th>Time Slot</th>
+              <th>Purpose</th><th>Attendees</th><th>Actions</th>
             </tr>
           </thead>
-
           <tbody>
-
             @for (reservation of reservations; track reservation._id) {
-
               <tr>
                 <td>{{ reservation.reserveeName }}</td>
-
                 <td>{{ reservation.room }}</td>
-
-                <td>
-                  {{ reservation.date | date:'mediumDate':'UTC' }}
-                </td>
-
+                <td>{{ reservation.date | date:'mediumDate':'UTC' }}</td>
                 <td>{{ reservation.slot }}</td>
-
                 <td>{{ reservation.reason }}</td>
-
                 <td>{{ reservation.attendees }}</td>
-
-                <td>
-                  <button
-                    type="button"
-                    class="delete-button"
-                    (click)="deleteReservation(reservation._id)">
-                    Delete
-                  </button>
+                <td class="row-actions">
+                  <a [routerLink]="['/reservations', reservation._id, 'edit']">Edit</a>
+                  <button type="button" class="delete-button"
+                    (click)="deleteReservation(reservation._id)">Delete</button>
                 </td>
               </tr>
-
             }
-
           </tbody>
-
         </table>
-
       </div>
-
     }
-
   </div>
-
 </section>

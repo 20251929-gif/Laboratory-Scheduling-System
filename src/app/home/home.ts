@@ -1,89 +1,50 @@
-
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ReservationService } from '../reservation-service';
 import { ReservationRecord } from '../reservation-types';
 
 @Component({
-  imports: [DatePipe],
   selector: 'app-home',
-  styleUrl: './home.css',
+  imports: [DatePipe, RouterLink],
   templateUrl: './home.html',
+  styleUrl: './home.css'
 })
 export class Home implements OnInit {
-
-  // Stores all reservations retrieved from the backend
   reservations: ReservationRecord[] = [];
-
-  // Controls loading and message display
   isLoading = false;
   message = '';
 
-  constructor(
-    private reservationService: ReservationService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  constructor(private readonly service: ReservationService) {}
 
-  // Automatically loads reservations when Home opens
   ngOnInit(): void {
     this.loadReservations();
   }
 
-  // Retrieves all existing reservations
   loadReservations(): void {
     this.isLoading = true;
     this.message = '';
-
-    this.reservationService.getReservations().subscribe({
-      next: (data: ReservationRecord[]) => {
-        console.log('Reservations received:', data);
-        console.log('Number of reservations:', data.length);
-
-        // Stores the retrieved reservations
-        this.reservations = data;
+    this.service.getReservations().subscribe({
+      next: (records) => {
+        this.reservations = records;
         this.isLoading = false;
-
-        // Notifies Angular to update the view
-        this.cdr.markForCheck();
       },
-
-      error: (error: any) => {
-        this.message = 'Unable to load reservations. Please try again.';
+      error: (error) => {
+        this.message = error.error?.error ?? 'Unable to load reservations. Check that the backend and database are running.';
         this.isLoading = false;
-
-        console.error('Failed to load reservations:', error);
-
-        this.cdr.markForCheck();
       }
     });
   }
 
-  // Deletes a reservation using its MongoDB ID
   deleteReservation(id: string): void {
-    const confirmed = confirm(
-      'Are you sure you want to delete this reservation?'
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    this.reservationService.deleteReservation(id).subscribe({
+    if (!confirm('Are you sure you want to delete this reservation?')) return;
+    this.service.deleteReservation(id).subscribe({
       next: () => {
         this.message = 'Reservation deleted successfully.';
-
-        this.cdr.markForCheck();
-
-        // Reloads the reservation list after deletion
         this.loadReservations();
       },
-
-      error: (error: any) => {
-        this.message = error.error?.error || 'Failed to delete reservation.';
-
-        console.error('Failed to delete reservation:', error);
-
-        this.cdr.markForCheck();
+      error: (error) => {
+        this.message = error.error?.error ?? 'Failed to delete reservation.';
       }
     });
   }

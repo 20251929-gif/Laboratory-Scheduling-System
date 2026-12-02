@@ -1,59 +1,91 @@
-# LaboratorySchedulingSystem
+# Laboratory Scheduling System
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+A web application for managing laboratory room reservations. Users can create, view, update, and delete reservations while checking room schedules and availability.
 
-## Development server
+## Technologies Used
 
-To start a local development server, run:
+- Angular
+- Node.js
+- Express.js
+- MongoDB Atlas
 
-```bash
-ng serve
-```
+## Features
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- View room schedules
+- Create reservations
+- Edit reservations
+- Delete reservations
+- Check room availability
+- Store reservation records in MongoDB
+- Includes 10 sample seed records
 
-## Code scaffolding
+## Installation
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+1. Clone the repository:
 
 ```bash
-ng build
+git clone https://github.com/20251929-gif/Laboratory-Scheduling-System.git
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+2. Open the project folder:
 
 ```bash
-ng test
+cd Laboratory-Scheduling-System
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+3. Install dependencies:
 
 ```bash
-ng e2e
+npm install
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+4. Configure MongoDB in `src/backend/.env`:
 
-## Additional Resources
+```env
+MONGODB_URI=your_mongodb_connection_string
+PORT=3000
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Running the Project
+
+Open two terminals in the project folder.
+
+**Terminal 1 – Backend**
+
+```bash
+npm run dev:api
+```
+
+**Terminal 2 – Frontend**
+
+```bash
+npx ng serve
+```
+
+Open the application at:
+
+http://localhost:4200
+
+## Seed Database
+
+To insert the 10 sample reservations, run:
+
+```bash
+npm run seed
+```
+
+## API Endpoints
+
+| Method | Endpoint                | Description                    |
+| ------ | ----------------------- | ------------------------------ |
+| GET    | `/api/reservations`     | View reservations              |
+| GET    | `/api/reservations/:id` | View one reservation           |
+| POST   | `/api/reservations`     | Add reservation                |
+| PUT    | `/api/reservations/:id` | Update reservation             |
+| DELETE | `/api/reservations/:id` | Delete reservation             |
+| GET    | `/api/schedule`         | View room schedules            |
+| GET    | `/api/meta`             | Get room and time-slot options |
+
+## Developers
+
+Developed as an academic project for laboratory room scheduling and reservation management.

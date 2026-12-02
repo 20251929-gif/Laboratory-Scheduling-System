@@ -1,45 +1,93 @@
-<section class="home-container">
+
+<section class="schedule-container">
+
   <div class="page-heading">
     <div>
       <h1>Laboratory Room Schedule</h1>
-      <p>Check room availability for the selected date.</p>
+      <p>Check room availability and reservation details.</p>
     </div>
-    <a routerLink="/">Back to reservations</a>
+
+    <a routerLink="/" class="back-button">Back to Dashboard</a>
   </div>
 
   <div class="schedule-filter">
-    <label for="scheduleDate">Schedule date</label>
-    <input id="scheduleDate" type="date" name="scheduleDate"
-      [(ngModel)]="selectedDate" (change)="loadSchedule()">
-    <button type="button" (click)="loadSchedule()" [disabled]="isLoading">
-      {{ isLoading ? 'Loading...' : 'Refresh Schedule' }}
-    </button>
+    <div class="date-control">
+      <label for="scheduleDate">Select Date</label>
+      <input
+        id="scheduleDate"
+        type="date"
+        name="scheduleDate"
+        [(ngModel)]="selectedDate"
+        (change)="loadSchedule()">
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" class="today-button" (click)="setToday()"
+        [disabled]="isLoading">
+        Today
+      </button>
+
+      <button type="button" class="refresh-button"
+        (click)="loadSchedule()" [disabled]="isLoading">
+        {{ isLoading ? 'Loading...' : 'Refresh Schedule' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="schedule-legend">
+    <span><i class="available-dot"></i> Available</span>
+    <span><i class="occupied-dot"></i> Occupied</span>
   </div>
 
   @if (message) {
-    <p class="message">{{ message }}</p>
+    <div class="message error-message">{{ message }}</div>
   }
 
   @if (isLoading) {
-    <p class="empty-message">Loading schedule...</p>
+    <div class="empty-message">Loading room schedule...</div>
+  } @else if (rooms.length === 0 && !message) {
+    <div class="empty-message">No schedule information available for this date.</div>
   } @else {
     <div class="schedule-grid">
+
       @for (room of rooms; track room.room) {
         <article class="schedule-room">
-          <h2>{{ room.room }}</h2>
-          @for (slot of room.slots; track slot.slot) {
-            <div class="schedule-slot" [class.occupied]="slot.status === 'occupied'">
-              <div>
-                <strong>{{ slot.label }}</strong>
-                @if (slot.reservation) {
-                  <p>{{ slot.reservation.reserveeName }} · {{ slot.reservation.reason }}</p>
-                }
+
+          <div class="room-heading">
+            <h2>{{ room.room }}</h2>
+            <span>{{ room.slots.length }} Time Slots</span>
+          </div>
+
+          <div class="room-slots">
+            @for (slot of room.slots; track slot.slot) {
+              <div class="schedule-slot"
+                [class.occupied]="slot.status === 'occupied'">
+
+                <div class="slot-information">
+                  <strong>{{ slot.label }}</strong>
+
+                  @if (slot.reservation) {
+                    <p>{{ slot.reservation.reserveeName }}</p>
+                    <small>{{ slot.reservation.reason }}</small>
+                    <small>{{ slot.reservation.attendees }} Attendees</small>
+                  } @else {
+                    <p class="no-reservation">No reservation</p>
+                  }
+                </div>
+
+                <span class="status-label"
+                  [class.occupied-label]="slot.status === 'occupied'">
+                  {{ slot.status === 'occupied' ? 'Occupied' : 'Available' }}
+                </span>
+
               </div>
-              <span>{{ slot.status === 'occupied' ? 'Occupied' : 'Available' }}</span>
-            </div>
-          }
+            }
+          </div>
+
         </article>
       }
+
     </div>
   }
+
 </section>

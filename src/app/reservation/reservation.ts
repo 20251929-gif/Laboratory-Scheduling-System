@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -30,7 +30,8 @@ export class Reservation implements OnInit {
   constructor(
     private readonly service: ReservationService,
     private readonly route: ActivatedRoute,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -57,6 +58,7 @@ export class Reservation implements OnInit {
     this.service.getMeta()
       .pipe(finalize(() => {
         this.isLoadingOptions = false;
+        this.cdr.detectChanges();
       }))
       .subscribe({
         next: (data) => {
@@ -71,6 +73,7 @@ export class Reservation implements OnInit {
         error: (error) => {
           this.message = error.error?.error ??
             'Could not load rooms and time slots. Make sure the API server is running.';
+          this.cdr.detectChanges();
         }
       });
   }
@@ -81,6 +84,7 @@ export class Reservation implements OnInit {
     this.service.getReservation(id)
       .pipe(finalize(() => {
         this.isLoadingRecord = false;
+        this.cdr.detectChanges();
       }))
       .subscribe({
         next: (record: ReservationRecord) => {
@@ -117,25 +121,44 @@ export class Reservation implements OnInit {
     this.message = '';
     this.isSaving = true;
 
-    const request = this.isEditMode && this.reservationId
-      ? this.service.updateReservation(this.reservationId, this.newReservation)
-      : this.service.createReservation(this.newReservation);
-
-    request
+    this.service.getReservations(this.newReservation.date)
       .pipe(finalize(() => {
         this.isSaving = false;
+        this.cdr.detectChanges();
       }))
       .subscribe({
-        next: () => {
-          this.message = this.isEditMode
-            ? 'Reservation updated successfully.'
-            : 'Reservation saved successfully.';
+        next: (reservations: ReservationRecord[]) => {
+          const duplicate = reservations.some(record =>
+            record.room === this.newReservation.room &&
+            record.slot === this.newReservation.slot &&
+            (!this.isEditMode || record._id !== this.reservationId)
+          );
 
-          this.router.navigate(['/']);
+          if (duplicate) {
+            this.message = 'This room is already reserved for the selected date and time slot. Please choose another schedule.';
+            this.cdr.detectChanges();
+            return;
+          }
+
+          const request = this.isEditMode && this.reservationId
+            ? this.service.updateReservation(this.reservationId, this.newReservation)
+            : this.service.createReservation(this.newReservation);
+
+          request.subscribe({
+            next: () => {
+              this.router.navigate(['/']);
+            },
+            error: (error) => {
+              this.message = error.error?.error ??
+                'Could not save the reservation.';
+              this.cdr.detectChanges();
+            }
+          });
         },
         error: (error) => {
           this.message = error.error?.error ??
-            'Could not save the reservation.';
+            'Could not check reservation availability. Please try again.';
+          this.cdr.detectChanges();
         }
       });
   }

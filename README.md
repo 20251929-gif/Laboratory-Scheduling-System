@@ -54,6 +54,8 @@ Open two terminals in the project folder.
 
 ```bash
 npm run dev:api
+or
+npx.cmd nodemon --legacy-watch --watch src/backend --ext js,json src/backend/server.js
 ```
 
 **Terminal 2 – Frontend**
